@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Modern College Complaint System</title>
+
+<style>
+
+body{
+font-family: Arial;
+margin:0;
+background:#eef2f7;
+}
+
+/* HEADER */
+
+header{
+background:#003366;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.logo{
+width:90px;
+display:block;
+margin:auto;
+margin-bottom:10px;
+}
+
+header h1{
+margin:0;
+}
+
+header h2{
+margin:5px;
+font-weight:normal;
+}
+
+/* CONTAINER */
+
+.container{
+width:90%;
+max-width:800px;
+margin:30px auto;
+background:white;
+padding:25px;
+border-radius:10px;
+box-shadow:0px 0px 10px rgba(0,0,0,0.1);
+}
+
+h3{
+color:#003366;
+}
+
+/* FORM */
+
+input,select,textarea{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+/* BUTTONS */
+
+button{
+padding:10px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+color:white;
+}
+
+.submit{
+background:#28a745;
+width:100%;
+}
+
+.resolve{
+background:#007bff;
+}
+
+.delete{
+background:#dc3545;
+}
+
+.clear{
+background:black;
+margin-top:10px;
+width:100%;
+}
+
+/* TABLE */
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th{
+background:#003366;
+color:white;
+padding:10px;
+}
+
+td{
+border:1px solid #ccc;
+padding:8px;
+}
+
+.pending{
+color:red;
+font-weight:bold;
+}
+
+.resolved{
+color:green;
+font-weight:bold;
+}
+
+/* FOOTER */
+
+footer{
+text-align:center;
+padding:15px;
+background:#003366;
+color:white;
+margin-top:40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<img src="modern_college_logo.png" class="logo">
+
+<h1>MODERN COLLEGE</h1>
+<h2>Online Complaint & Grievance Management System</h2>
+
+</header>
+
+<div class="container">
+
+<h3>Register Complaint</h3>
+
+<input type="text" id="name" placeholder="Enter Your Name">
+
+<input type="email" id="email" placeholder="Enter Email">
+
+<select id="category">
+<option>Academic</option>
+<option>Hostel</option>
+<option>Library</option>
+<option>Transport</option>
+<option>Other</option>
+</select>
+
+<textarea id="desc" placeholder="Write your complaint"></textarea>
+
+<button class="submit" onclick="submitComplaint()">Submit Complaint</button>
+
+</div>
+
+<div class="container">
+
+<h3>Admin Complaint List</h3>
+
+<table>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Category</th>
+<th>Description</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="tableBody"></tbody>
+
+</table>
+
+<button class="clear" onclick="clearAll()">Clear All Complaints</button>
+
+</div>
+
+<footer>
+© 2026 MODERN COLLEGE | Complaint Management System
+</footer>
+
+<script>
+
+function submitComplaint(){
+
+let name=document.getElementById("name").value;
+let email=document.getElementById("email").value;
+let category=document.getElementById("category").value;
+let desc=document.getElementById("desc").value;
+
+if(name=="" || email=="" || desc==""){
+alert("Please fill all fields");
+return;
+}
+
+let complaints=JSON.parse(localStorage.getItem("complaints")) || [];
+
+let complaint={
+id:"CMP"+Math.floor(Math.random()*10000),
+name:name,
+email:email,
+category:category,
+description:desc,
+status:"Pending"
+};
+
+complaints.push(complaint);
+
+localStorage.setItem("complaints",JSON.stringify(complaints));
+
+alert("Complaint Submitted Successfully");
+
+document.getElementById("name").value="";
+document.getElementById("email").value="";
+document.getElementById("desc").value="";
+
+loadComplaints();
+
+}
+
+function loadComplaints(){
+
+let complaints=JSON.parse(localStorage.getItem("complaints")) || [];
+
+let table=document.getElementById("tableBody");
+
+table.innerHTML="";
+
+for(let i=0;i<complaints.length;i++){
+
+let c=complaints[i];
+
+let row="<tr>"+
+"<td>"+c.id+"</td>"+
+"<td>"+c.name+"</td>"+
+"<td>"+c.category+"</td>"+
+"<td>"+c.description+"</td>"+
+"<td class='"+(c.status=="Pending"?"pending":"resolved")+"'>"+c.status+"</td>"+
+"<td>"+
+"<button class='resolve' onclick='resolveComplaint("+i+")'>Resolve</button> "+
+"<button class='delete' onclick='deleteComplaint("+i+")'>Delete</button>"+
+"</td>"+
+"</tr>";
+
+table.innerHTML+=row;
+
+}
+
+}
+
+function resolveComplaint(index){
+
+let complaints=JSON.parse(localStorage.getItem("complaints"));
+
+complaints[index].status="Resolved";
+
+localStorage.setItem("complaints",JSON.stringify(complaints));
+
+loadComplaints();
+
+}
+
+function deleteComplaint(index){
+
+let complaints=JSON.parse(localStorage.getItem("complaints"));
+
+complaints.splice(index,1);
+
+localStorage.setItem("complaints",JSON.stringify(complaints));
+
+loadComplaints();
+
+}
+
+function clearAll(){
+
+if(confirm("Delete all complaints?")){
+
+localStorage.removeItem("complaints");
+
+loadComplaints();
+
+}
+
+}
+
+loadComplaints();
+
+</script>
+
+</body>
+</html>
